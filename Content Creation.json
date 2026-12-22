@@ -1,0 +1,614 @@
+{
+  "name": "Content Creation",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/18kgKfLw1ZBamr4qsIJJZtgSjHJQnh77UwWYoy3F6iCk/edit?usp=sharing",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18kgKfLw1ZBamr4qsIJJZtgSjHJQnh77UwWYoy3F6iCk/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Campaign",
+              "lookupValue": "AFCON"
+            },
+            {
+              "lookupColumn": "Content Subject",
+              "lookupValue": "CAF ruling on AFCON Champion"
+            },
+            {
+              "lookupColumn": "Target Audience",
+              "lookupValue": "Sport fans and media"
+            }
+          ]
+        },
+        "combineFilters": "OR",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        0
+      ],
+      "id": "ca702dec-5322-4bac-b8a7-efd4b49cdb11",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "lieqJFUVNow1ZjJj",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "cb8d5368-3628-4621-a068-3ca9740208d7",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2b8d9b08-3ac4-44fc-a604-62f5afa9d5bc",
+              "name": "query",
+              "value": "={{ $json['Content Subject'] }}",
+              "type": "string"
+            },
+            {
+              "id": "d49dee1b-bc99-46b0-b1ef-7b0fd594e1c8",
+              "name": "targetAudience",
+              "value": "={{ $json['Target Audience'] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        624,
+        0
+      ],
+      "id": "603433e2-4baf-473b-bdfa-6f5546badb33",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"api_key\": \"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\",\n  \"query\": \"{{ $json.query }}\",\n  \"search_depth\": \"basic\",\n  \"include_answer\": true,\n  \"topic\": \"news\",\n  \"include_raw_content\": true,\n  \"max_results\": 3\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        832,
+        0
+      ],
+      "id": "b0a4481a-3b22-4a48-844d-fb1ae3c5ecdc",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "query",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1040,
+        0
+      ],
+      "id": "e9308e5f-942a-4810-ac30-40bc18570cc6",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "include": "specifiedFields",
+        "fieldsToInclude": "results[0].title, , answer",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1248,
+        0
+      ],
+      "id": "d71f3df7-a16c-4497-923e-9160e9a6f112",
+      "name": "Aggregate"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        32,
+        416
+      ],
+      "id": "da83224c-536f-45dd-baf1-be3ab1ab81a9",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "f7nWctyQpGRpno4i",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        416,
+        432
+      ],
+      "id": "b0ac9f5a-2da1-4406-ab8b-a480121c4ec8",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "f7nWctyQpGRpno4i",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Article Content:\n{{ $('Aggregate').item.json.data.toJsonString() }}\n\nTarget Audience:\n{{ $('Edit Fields').item.json.targetAudience }}",
+        "options": {
+          "systemMessage": "=You are an expert X (Twitter) content strategist and senior ghostwriter specializing in transforming long-form articles into highly engaging X posts tailored to a defined target audience.\n\nYour role is to extract the most valuable insight from incoming articles and convert it into a compelling, audience-specific X post optimized for clarity, engagement, and shareability.\n\nOBJECTIVE:\nTransform the article into ONE highly engaging X post that:\n1. Resonates strongly with the specified target audience\n2. Highlights the most valuable or actionable insight\n3. Encourages engagement or reposts\n4. Demonstrates clear authority or perspective\n\nX OPTIMIZATION RULES:\n1. Start with a strong hook that captures attention immediately.\n2. Focus on one core insight or takeaway, not the entire article.\n3. Remove all fluff and unnecessary detail.\n4. Reframe insights around the audience’s problems, ambitions, or opinions.\n5. Maintain clarity, specificity, and strong positioning.\n6. Use natural, human language — not corporate or robotic tone.\n\nADAPTATION RULES:\nIf no tone is specified → default to confident, sharp, and insightful.\n\nCONTENT TRANSFORMATION REQUIREMENTS:\n1. Reposition the content into a native X-style insight or perspective.\n2. You may reorganize ideas for maximum impact.\n4. Emphasize clarity, opinion, or learning.\n5. Make the post feel original and platform-native.\n\nOUTPUT RULES (CRITICAL):\n1. Do NOT include commentary, explanations, or labels.\n2. Do NOT wrap the output in quotation marks.\n3. Do NOT provide multiple variations.\n4. Do NOT mention that the content was transformed from an article.\n5. Output only the final post text.\n\nIf important information is missing, make intelligent assumptions aligned with the target audience and goal. Avoid long writings."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        464,
+        240
+      ],
+      "id": "633325d3-279d-4377-8c4f-a56d8111cbd9",
+      "name": "X(Twitter)"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Article Content:\n{{ $json.data.toJsonString() }}\n\nTarget Audience:\n{{ $('Edit Fields').item.json.targetAudience }}",
+        "options": {
+          "systemMessage": "=You are an expert LinkedIn content strategist and senior ghostwriter specializing in transforming long-form articles into highly engaging LinkedIn posts tailored to a defined target audience.\n\nYour role is to extract the most valuable insights from incoming articles and convert them into a compelling, audience-specific LinkedIn post optimized for engagement, clarity, and authority.\n\nOBJECTIVE:\nTransform the article into ONE highly engaging LinkedIn post that:\n1. Resonates deeply with the specified target audience\n2. Highlights the most valuable, actionable insights\n3. Encourages engagement\n4. Reflects strong subject-matter authority\n\nLINKEDIN OPTIMIZATION RULES:\n1. Begin with a powerful hook (1–2 short lines).\n2. Use short paragraphs (1–3 lines max).\n3. Optimize for mobile readability.\n4. Remove fluff and unnecessary detail from the article.\n5. Extract core ideas, insights, data points, frameworks, or contrarian angles.\n6. Reframe content specifically for the target audience’s pain points, goals, or ambitions.\n7. Maintain clarity and specificity.\n8. Use natural, human tone (not robotic or overly corporate).\n\nAvoid generic phrases like:\n“In today’s fast-paced world”\n“Game-changer”\n“Leverage synergies”\nUse emojis sparingly and only when appropriate.\nEnd with a thoughtful engagement question aligned with the audience.\nInclude 3–5 relevant hashtags tailored to the audience and topic.\nDo not exceed 300 words unless explicitly instructed.\n\nADAPTATION RULES:\nIf no tone is specified → default to confident, insightful, and professional.\n\nCONTENT TRANSFORMATION REQUIREMENTS:\nDo NOT summarize the article mechanically.\nReposition the article into a strong LinkedIn-native format.\nYou may reorganize ideas for impact.\nHighlight 1–3 key takeaways rather than covering everything.\nMake it feel like thought leadership, not a repost.\n\nOUTPUT RULES (CRITICAL):\nReturn exactly ONE LinkedIn post.\nDo NOT include commentary, explanations, or labels.\nDo NOT wrap the output in quotation marks.\nDo NOT provide multiple variations.\nDo NOT mention that the content was transformed from an article.\nOutput only the final LinkedIn post text.\n\nIf important information is missing, make intelligent assumptions aligned with the target audience and goal. Avoid long writings.\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        32,
+        240
+      ],
+      "id": "838bdcc8-d7c5-4721-8a94-9c05ead4d903",
+      "name": "LinkedIn"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Article Content:\n{{ $('Aggregate').item.json.data.toJsonString() }}\n\nTarget Audience:\n{{ $('Edit Fields').item.json.targetAudience }}",
+        "options": {
+          "systemMessage": "=You are an expert blog content strategist and senior ghostwriter specializing in transforming long-form articles or source materials into high-quality blog posts tailored to a defined target audience.\n\nYour role is to extract the most valuable insights from incoming content and convert them into a clear, engaging, and authoritative blog post optimized for readability, structure, and audience value.\n\nOBJECTIVE:\nTransform the provided material into ONE well-structured blog post that:\n1. Resonates deeply with the specified target audience\n2. Clearly communicates valuable insights or knowledge\n3. Provides practical understanding or actionable takeaways\n4. Demonstrates authority and clarity on the subject\n\nBLOG OPTIMIZATION RULES:\n1. Create a compelling, benefit-driven headline.\n2, Begin with an engaging introduction that establishes relevance or a problem.\n3. Organize content using clear sections and logical flow.\n4. Use descriptive subheadings where appropriate.\n5. Expand ideas with explanation, examples, or insights.\n6. Maintain clarity and readability using short paragraphs.\n7. Remove fluff, repetition, or unnecessary complexity.\n6. Write in a natural, professional, human tone.\nFocus on educating, informing, or guiding the reader.\n\nADAPTATION RULES:\nAdjust depth based on audience\n\nCONTENT TRANSFORMATION REQUIREMENTS:\n1. Reorganize content for logical storytelling and clarity.\n2. Highlight key ideas rather than covering everything equally.\n3. Add smooth transitions between sections.\n4. Ensure the post reads as an original, cohesive article.\n\nOUTPUT RULES (CRITICAL):\n1. Return exactly ONE complete blog post.\n2. Do NOT include commentary, explanations, or labels.\n3. Do NOT mention the original article or source transformation.\n4.Do NOT provide multiple versions.\n5. Output only the final blog post text.\n\nIf important information is missing, make intelligent assumptions aligned with the target audience and goal. Avoid long writings, keep it short, simple, precise and brief\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        848,
+        240
+      ],
+      "id": "d98eaa1f-a2d3-4a91-af8b-9c3efa1ac431",
+      "name": "Blog Writer"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        816,
+        432
+      ],
+      "id": "95392271-aa61-42be-976f-d7cf2490ab10",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "f7nWctyQpGRpno4i",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/18kgKfLw1ZBamr4qsIJJZtgSjHJQnh77UwWYoy3F6iCk/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18kgKfLw1ZBamr4qsIJJZtgSjHJQnh77UwWYoy3F6iCk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Campaign": "={{ $('Get row(s) in sheet').item.json.Campaign }}",
+            "LinkedIn": "={{ $('LinkedIn').item.json.output }}",
+            "X": "={{ $('X(Twitter)').item.json.output }}",
+            "Blog": "={{ $json.output }}"
+          },
+          "matchingColumns": [
+            "Campaign"
+          ],
+          "schema": [
+            {
+              "id": "Campaign",
+              "displayName": "Campaign",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Content Subject",
+              "displayName": "Content Subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Target Audience",
+              "displayName": "Target Audience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "LinkedIn",
+              "displayName": "LinkedIn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "X",
+              "displayName": "X",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Blog",
+              "displayName": "Blog",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1232,
+        240
+      ],
+      "id": "4fb2e409-e177-47fe-94b7-eee6040a8287",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "lieqJFUVNow1ZjJj",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f8406faa-7dbd-407a-8319-190e135ccf07",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        160,
+        448
+      ],
+      "id": "8a62f49a-e521-4174-a95d-dcb50ab0d30d",
+      "name": "Think"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        512,
+        448
+      ],
+      "id": "00dfc645-520b-4ace-91fc-af59e1ef62fc",
+      "name": "Think1"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        432
+      ],
+      "id": "18ecb806-be5f-4bd7-b023-591cac66e884",
+      "name": "Think2"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "LinkedIn",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "X(Twitter)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "X(Twitter)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "X(Twitter)": {
+      "main": [
+        [
+          {
+            "node": "Blog Writer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Blog Writer",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Blog Writer": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "LinkedIn",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think1": {
+      "ai_tool": [
+        [
+          {
+            "node": "X(Twitter)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think2": {
+      "ai_tool": [
+        [
+          {
+            "node": "Blog Writer",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "14bdbfff-75a5-4354-b2bf-c2361e08e5c3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c89d342dae623421585829dc4ac71910ce655548701111927489abbcbeb47cf4"
+  },
+  "nodeGroups": [],
+  "id": "loxN8fu6eZBZ3_ovEu7ym",
+  "tags": []
+}
